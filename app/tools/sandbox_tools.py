@@ -16,17 +16,22 @@ def write_file(filepath: str, content: str):
     except Exception as e:
         return f"Error: 写入失败 {str(e)}"
 
+
 def run_python(filepath: str):
     abs_path = os.path.abspath(os.path.join(guard.workspace, filepath))
     try:
-        # 使用当前环境的 Python 运行，限制最长 10 秒防止死循环
+        # 强制子进程使用 UTF-8 编码输出
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "utf-8"
+
         result = subprocess.run(
             [sys.executable, abs_path],
             capture_output=True,
             text=True,
             timeout=10,
-            encoding="utf-8",      # 强制使用 UTF-8 捕获输出
-            errors="replace"       # 遇到无法解码的字符用 ? 替代，防止崩溃
+            encoding="utf-8",
+            errors="replace",
+            env=env  # 注入环境变量
         )
         if result.returncode == 0:
             return f"执行成功。输出:\n{result.stdout}"

@@ -1,7 +1,7 @@
 # app/core/harness.py
 from app.config import config
 from app.models.base import BaseModel
-from app.models.deepseek import DeepSeekModel
+from app.models.factory import get_model  # 引入工厂
 from app.tools.registry import registry
 from app.security.guard import guard  # 引入刚写的守卫
 import app.tools.basic_tools
@@ -11,10 +11,8 @@ import app.tools.sandbox_tools  # 新增：引入沙箱工具
 
 class Harness:
     def __init__(self):
-        if config.model_provider == "deepseek":
-            self.model: BaseModel = DeepSeekModel()
-        else:
-            raise NotImplementedError(f"暂不支持模型商: {config.model_provider}")
+        # 使用工厂模式动态生成模型，不再写死 DeepSeek
+        self.model: BaseModel = get_model()
 
     def run(self, task: str):
         print(f"\n[Harness] 接收到任务: {task}")
