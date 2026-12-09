@@ -6,6 +6,7 @@ from app.tools.registry import registry
 from app.security.guard import guard  # 引入刚写的守卫
 import app.tools.basic_tools
 import app.tools.fs_tools  # 引入新加的文件工具
+import app.tools.sandbox_tools  # 新增：引入沙箱工具
 
 
 class Harness:

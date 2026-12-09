@@ -2,14 +2,12 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="172e8f44-ed5c-46d5-8a75-570423fe8269" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/app/security/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/security/guard.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/tools/fs_tools.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/tools/sandbox_tools.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/core/harness.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/core/harness.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/deepseek.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/deepseek.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/security/guard.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/security/guard.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/samples/bug1.py" beforeDir="false" afterPath="$PROJECT_DIR$/samples/bug1.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -94,7 +92,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796800104892</updated>
-      <workItem from="1796800105943" duration="5741000" />
+      <workItem from="1796800105943" duration="6911000" />
     </task>
     <servers />
   </component>
@@ -102,6 +100,6 @@
     <option name="version" value="3" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/code_harness_mvp$main.coverage" NAME="main 覆盖结果" MODIFIED="1796805854083" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
+    <SUITE FILE_PATH="coverage/code_harness_mvp$main.coverage" NAME="main 覆盖结果" MODIFIED="1796806934760" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
   </component>
 </project>
