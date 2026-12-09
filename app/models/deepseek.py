@@ -1,7 +1,6 @@
 # app/models/deepseek.py
 import json
 import urllib.request
-import urllib.error
 from .base import BaseModel, Action
 from app.config import config
 
@@ -35,26 +34,22 @@ class DeepSeekModel(BaseModel):
         except Exception as e:
             raise RuntimeError(f"模型 API 调用失败: {str(e)}")
 
-        # 解析返回的 message
         choice = res_data.get("choices", [{}])[0]
         message = choice.get("message", {})
-
-        # 解析工具调用 (Native Tool Calling)
         tool_calls = message.get("tool_calls")
+
         if tool_calls:
             func = tool_calls[0].get("function", {})
             return Action(
                 tool_name=func.get("name"),
                 arguments=json.loads(func.get("arguments", "{}")),
                 reasoning_summary="模型发起工具调用",
-                tool_call_id=tool_calls[0].get("id"), # 补充 ID
-                raw_message=message                   # 补充原始消息
+                tool_call_id=tool_calls[0].get("id"),
+                raw_message=message
             )
         else:
-            # 纯文本回复，视为任务结束
             return Action(
-                tool_name="",
-                arguments={},
                 finish=True,
-                final_result=message.get("content", "")
+                final_result=message.get("content", ""),
+                raw_message=message
             )
