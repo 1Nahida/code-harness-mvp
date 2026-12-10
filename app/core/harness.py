@@ -8,6 +8,7 @@ from app.models.base import BaseModel
 from app.models.factory import get_model
 from app.tools.registry import registry
 from app.security.guard import guard
+from app.core.memory import MemoryManager
 
 import app.tools.basic_tools
 import app.tools.fs_tools
@@ -23,29 +24,30 @@ class Harness:
         os.makedirs(self.log_dir, exist_ok=True)
 
     def run(self, task: str):
-        task_id = str(uuid.uuid4())[:8]  # 生成一个短的任务ID
+        task_id = str(uuid.uuid4())[:8]
         print(f"\n[Harness] 接收到任务 (Task ID: {task_id}): {task}")
 
-        # 用于记录黑匣子日志的列表
         trace_logs = [{
             "timestamp": datetime.now().isoformat(),
             "event": "task_start",
             "task": task
         }]
 
-        messages = [
-            {"role": "system", "content": "你是一个智能代码助手。请使用工具来完成任务。"},
-            {"role": "user", "content": task}
-        ]
+        # 1. 初始化记忆管理器
+        system_prompt = "你是一个智能代码助手。请使用工具来完成任务。"
+        memory = MemoryManager(system_prompt=system_prompt, max_turns=3)
+
+        # 2. 加入用户的初始任务
+        memory.add_user_message(task)
 
         try:
             for iteration in range(1, config.max_iterations + 1):
                 print(f"\n--- 迭代第 {iteration} 轮 ---")
 
                 tools_schema = registry.get_schemas()
-                action = self.model.chat(messages, tools=tools_schema)
+                # 3. 获取裁剪后的上下文
+                action = self.model.chat(memory.get_messages(), tools=tools_schema)
 
-                # 记录模型的回复
                 trace_logs.append({
                     "iteration": iteration,
                     "event": "model_response",
@@ -61,8 +63,9 @@ class Harness:
                     trace_logs.append({"iteration": iteration, "event": "task_finish", "result": action.final_result})
                     return action.final_result
 
+                # 4. 添加模型的助手消息（包含 tool_calls）
                 if action.raw_message:
-                    messages.append(action.raw_message)
+                    memory.add_message(action.raw_message)
 
                 print(f"[Harness] 准备执行工具: {action.tool_name}，参数: {action.arguments}")
 
@@ -81,12 +84,14 @@ class Harness:
                         "tool": action.tool_name, "result": tool_result
                     })
 
-                messages.append({
+                # 5. 添加 tool 消息
+                tool_msg = {
                     "role": "tool",
                     "tool_call_id": action.tool_call_id,
                     "name": action.tool_name,
                     "content": str(tool_result)
-                })
+                }
+                memory.add_message(tool_msg)
 
             raise RuntimeError(f"达到最大迭代次数 ({config.max_iterations})，任务未完成。")
 
@@ -94,7 +99,6 @@ class Harness:
             trace_logs.append({"event": "error", "message": str(e)})
             raise e
         finally:
-            # 无论成功还是报错，最后都把日志写入文件
             log_file = os.path.join(self.log_dir, f"task_{task_id}.json")
             with open(log_file, "w", encoding="utf-8") as f:
                 json.dump(trace_logs, f, ensure_ascii=False, indent=2)

@@ -28,33 +28,51 @@ class DeepSeekModel(BaseModel):
 
         message = response.choices[0].message
 
+        # 1. 提取深度思考内容（兼容属性缺失的情况）
+        reasoning = getattr(message, "reasoning_content", None)
+        if reasoning is None and hasattr(message, "model_extra") and message.model_extra:
+            reasoning = message.model_extra.get("reasoning_content")
+
+        # 2. 判断是否有工具调用
         if message.tool_calls:
             tool_call = message.tool_calls[0]
-            # 手动构造干净的 assistant 消息，避免 SDK 带出 null 字段导致网关解析失败
+
+            # 手动构造干净的 assistant 消息，只保留当前执行的这一个 tool_call
             raw_msg = {
                 "role": "assistant",
                 "content": message.content or "",
                 "tool_calls": [
                     {
-                        "id": tc.id,
+                        "id": tool_call.id,
                         "type": "function",
                         "function": {
-                            "name": tc.function.name,
-                            "arguments": tc.function.arguments
+                            "name": tool_call.function.name,
+                            "arguments": tool_call.function.arguments
                         }
-                    } for tc in message.tool_calls
+                    }
                 ]
             }
+
+            # 如果有思考过程，必须原样带回
+            if reasoning:
+                raw_msg["reasoning_content"] = reasoning
+
             return Action(
                 tool_name=tool_call.function.name,
                 arguments=json.loads(tool_call.function.arguments),
                 reasoning_summary="模型发起工具调用",
                 tool_call_id=tool_call.id,
-                raw_message=raw_msg  # 使用手动构造的干净字典
+                raw_message=raw_msg
             )
+
         else:
+            # 纯文本回复，任务结束
+            raw_msg = {"role": "assistant", "content": message.content}
+            if reasoning:
+                raw_msg["reasoning_content"] = reasoning
+
             return Action(
                 finish=True,
                 final_result=message.content,
-                raw_message={"role": "assistant", "content": message.content}
+                raw_message=raw_msg
             )
