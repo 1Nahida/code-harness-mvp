@@ -34,7 +34,7 @@ class Harness:
         }]
 
         # 1. 初始化记忆管理器
-        system_prompt = "你是一个智能代码助手。请使用工具来完成任务。"
+        system_prompt = "你是一个智能代码助手。请使用工具来完成任务。当所有测试和检查都通过后，请立即输出最终答案，不要进行多余的操作。"
         memory = MemoryManager(system_prompt=system_prompt, max_turns=3)
 
         # 2. 加入用户的初始任务

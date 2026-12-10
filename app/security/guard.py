@@ -37,6 +37,13 @@ class SecurityGuard:
             if not abs_path.startswith(self.sandbox_dir):
                 return False, f"安全拒绝：只能执行 sandbox 目录内的代码 ({abs_path})"
 
+        # 4. 静态检查限制（只能检查 sandbox 里的代码）
+        elif tool_name == "run_linter":
+            target_path = args.get("filepath", "")
+            abs_path = os.path.abspath(os.path.join(self.workspace, target_path))
+            if not abs_path.startswith(self.sandbox_dir):
+                return False, f"安全拒绝：只能检查 sandbox 目录内的文件 ({abs_path})"
+
         return True, ""
 
 

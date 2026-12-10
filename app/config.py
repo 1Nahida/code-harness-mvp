@@ -25,7 +25,7 @@ class Config:
         self.ollama_model = os.getenv("OLLAMA_MODEL", "qwen3.5:9b")
 
         # Harness 运行控制参数
-        self.max_iterations = int(os.getenv("MAX_ITERATIONS", "5"))
+        self.max_iterations = int(os.getenv("MAX_ITERATIONS", "8"))
         self.timeout_seconds = int(os.getenv("TIMEOUT_SECONDS", "120"))
 
     def validate(self):

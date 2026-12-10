@@ -42,6 +42,31 @@ def run_python(filepath: str):
     except Exception as e:
         return f"Error: 执行失败 {str(e)}"
 
+
+def run_linter(filepath: str):
+    abs_path = os.path.abspath(os.path.join(guard.workspace, filepath))
+    try:
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "utf-8"
+
+        result = subprocess.run(
+            [sys.executable, "-m", "ruff", "check", abs_path],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            encoding="utf-8",
+            errors="replace",
+            env=env
+        )
+        if result.returncode == 0:
+            return f"检查通过，未发现代码规范问题。输出:\n{result.stdout}"
+        else:
+            return f"检查未通过。输出:\n{result.stdout}{result.stderr}"
+    except subprocess.TimeoutExpired:
+        return "Error: 静态检查超时 (超过30秒)"
+    except Exception as e:
+        return f"Error: 静态检查失败 {str(e)}"
+
 # 注册工具
 registry.register(
     name="write_file",
@@ -68,4 +93,17 @@ registry.register(
         "required": ["filepath"]
     },
     func=run_python
+)
+
+registry.register(
+    name="run_linter",
+    description="使用 Ruff 对指定的 Python 文件执行静态代码检查（如未使用的导入、未定义变量等），只能检查 sandbox/ 目录下的文件。",
+    parameters={
+        "type": "object",
+        "properties": {
+            "filepath": {"type": "string", "description": "要检查的 Python 文件路径，如 'sandbox/fixed.py'"}
+        },
+        "required": ["filepath"]
+    },
+    func=run_linter
 )

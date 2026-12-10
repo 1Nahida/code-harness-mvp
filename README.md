@@ -38,8 +38,10 @@
 | **零框架依赖** | 核心主循环、工具注册中心（Registry）、权限网关（Guard）均由 Python 原生实现 |
 | **多模型工厂切换** | 通过配置一键无缝切换云端大模型（DeepSeek）与本地模型（Ollama Qwen） |
 | **动态工具调用** | 支持模型根据需求自主发起工具调用（读取代码、写入沙箱、执行测试） |
+| **上下文记忆管理** | 基于「对话轮次」的滑动窗口裁剪（`app/core/memory.py`），智能保留 System Prompt 与最近的执行动作，防止长循环导致 Token 爆炸；裁剪时具备工具调用保护机制，绝不切断 `tool_calls` 与 `tool` 消息的配对关系 |
+| **静态代码检查** | 内置 `run_linter` 工具，基于 Ruff 检查代码规范（如未使用的导入），与运行测试共同构成质量门禁 |
 | **沙箱与安全门禁** | 严格限制模型读写范围，高危操作自动拦截；模型修改仅限 `sandbox/` 目录，**绝不覆盖宿主源码** |
-| **自动化验证闭环** | 遵循 ReAct 范式：模型写代码 → 沙箱执行 → 捕获报错 → 自动回填修正 → 测试通过后终止 |
+| **自动化验证闭环** | 遵循 ReAct 范式：模型写代码 → 沙箱执行 → 捕获报错 → 自动回填修正 → 规范检查 + 运行验证 → 通过后终止 |
 | **全链路可观测** | 每一次动作、工具结果、门禁决策自动落盘为 JSON 审计日志 |
 
 ## 🗂️ 系统架构
@@ -51,9 +53,9 @@ CLI (入口)
 Harness (主循环) ── 控制迭代次数 / 状态机切换
   │
   ├── Model (工厂模式) ──▶ DeepSeek 云端 / Ollama 本地
-  ├── Tools (注册中心) ──▶ read_file / write_file / run_python / get_time
+  ├── Tools (注册中心) ──▶ read_file / write_file / run_python / run_linter / get_time
   ├── Guard (安全门禁) ──▶ 路径越权防御 / 写操作限制
-  └── Memory (上下文) ──▶ 标准化 Tool 协议回填
+  └── Memory (上下文) ──▶ 滑动窗口裁剪 / 标准化 Tool 协议回填
 ```
 
 ## 📁 项目结构
@@ -64,7 +66,8 @@ code-harness-mvp/
 │   ├── cli.py              # 命令行入口
 │   ├── config.py           # 环境变量与配置校验
 │   ├── core/
-│   │   └── harness.py      # Agent 主循环（状态机 + ReAct）
+│   │   ├── harness.py      # Agent 主循环（状态机 + ReAct）
+│   │   └── memory.py       # 上下文记忆管理（滑动窗口裁剪）
 │   ├── models/             # 模型层（工厂模式）
 │   │   ├── base.py
 │   │   ├── deepseek.py
@@ -103,7 +106,7 @@ source .venv/bin/activate
 ### 2. 安装依赖
 
 ```bash
-pip install -r requirements.txt
+pip install openai python-dotenv ruff
 ```
 
 ### 3. 配置环境变量
@@ -142,9 +145,9 @@ python -m app.cli "请读取 samples/bug1.py，找出 bug，修复后写入 sand
 
 ## 🗺️ 后续规划
 
-- [ ] 引入 Ruff 作为静态代码检查工具（Linter），丰富反馈验证手段
+- [x] 引入 Ruff 作为静态代码检查工具（Linter），丰富反馈验证手段
 - [ ] 接入 DeepSeek-Flash 最新架构模型，优化 Token 成本
-- [ ] 增加多轮对话历史裁剪策略（Context Truncation）
+- [x] 增加多轮对话历史裁剪策略（Context Truncation）
 
 ## 📚 相关文档
 
