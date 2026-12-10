@@ -14,6 +14,17 @@ class SecurityGuard:
         print(f"[Guard] 沙箱目录为: {self.sandbox_dir}")
 
     def check_permission(self, tool_name: str, args: dict):
+        # --- 新增：前置敏感文件拦截 ---
+        # 兼容 read_file, write_file, run_python 等带有路径参数的工具
+        target_path = args.get("filepath") or args.get("dirpath", "")
+        if target_path:
+            abs_path = os.path.abspath(os.path.join(self.workspace, target_path))
+            # 定义绝对不允许碰的敏感目录/文件
+            forbidden_keywords = [".env", ".git", ".venv", "__pycache__", "logs"]
+            if any(keyword in abs_path for keyword in forbidden_keywords):
+                return False, f"安全拒绝！禁止访问系统敏感配置或缓存目录 ({target_path})"
+        # ------------------------------
+
         # 1. 读文件限制
         if tool_name == "read_file":
             target_path = args.get("filepath", "")

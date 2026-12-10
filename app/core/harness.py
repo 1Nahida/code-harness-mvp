@@ -34,7 +34,11 @@ class Harness:
         }]
 
         # 1. 初始化记忆管理器
-        system_prompt = "你是一个智能代码助手。请使用工具来完成任务。当所有测试和检查都通过后，请立即输出最终答案，不要进行多余的操作。"
+        # 在 harness.py 的 run 方法里替换这一行
+        system_prompt = """你是一个高级智能代码助手。
+        请先使用工具了解环境（比如读取文件），然后一步步规划并完成用户的复杂任务。
+        如果是复杂任务，请先思考需要读取哪些文件，再分步执行。
+        当代码修复并测试通过后，请直接输出最终结果，不要进行多余操作。"""
         memory = MemoryManager(system_prompt=system_prompt, max_turns=3)
 
         # 2. 加入用户的初始任务
@@ -103,3 +107,24 @@ class Harness:
             with open(log_file, "w", encoding="utf-8") as f:
                 json.dump(trace_logs, f, ensure_ascii=False, indent=2)
             print(f"[Harness] 执行记录已保存至: logs/task_{task_id}.json")
+
+    def list_dir(dirpath: str = "."):
+        abs_path = os.path.abspath(os.path.join(guard.workspace, dirpath))
+        if not abs_path.startswith(guard.workspace):
+            return "Security Error: 越权访问目录"
+        try:
+            items = os.listdir(abs_path)
+            return f"目录 {dirpath} 下的内容:\n" + "\n".join(items)
+        except Exception as e:
+            return f"Error: 读取目录失败 {e}"
+
+    registry.register(
+        name="list_dir",
+        description="查看指定目录下有哪些文件和文件夹。",
+        parameters={
+            "type": "object",
+            "properties": {"dirpath": {"type": "string", "description": "目录路径，默认根目录 '.'"}},
+            "required": []
+        },
+        func=list_dir
+    )
